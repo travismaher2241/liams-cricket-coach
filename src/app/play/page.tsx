@@ -52,7 +52,7 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
             {note.minutesUntil > 0 ? `${note.slot.title} soon` : note.slot.title} · a note for you
           </p>
           <p className="mt-1 text-xl font-semibold leading-snug">{note.text}</p>
-          <p className="mt-2 text-sm text-muted">Out, hit for six, misfield: it happens to everyone. Enjoy it.</p>
+          <p className="mt-2 text-sm text-muted">Whatever happens, the next ball is a fresh start. Enjoy it.</p>
         </Link>
       )}
 

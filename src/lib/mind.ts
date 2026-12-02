@@ -20,13 +20,19 @@ export function scheduleFor(player: Player): ScheduleSlot[] {
 }
 
 const THEMES = [
-  "getting out is a normal part of cricket and happens to the best players",
-  "when bowling, getting hit for four or six is just the batter doing their job; it happens to every bowler, so bowl the next ball with confidence",
-  "everyone misfields or drops a catch sometimes; clap it off, say next one, and these moments give you fun things to practise",
+  "every ball is a fresh start: the next ball doesn't know what happened on the last one",
+  "control what you can control: effort, attitude and being ready, not the pitch, the umpire or a great ball",
+  "every mistake is information: keep the lesson, drop the feeling",
+  "sometimes the other player wins the moment; give them credit and get ready for your turn",
+  "judge yourself on effort and intent, not the scoreboard",
+  "how you respond to a tough moment matters more than the moment itself",
+  "positive body language: head up, walk with purpose, even after a tough ball",
+  "brave beats safe: back your shot, bowl your best ball, go hard for the catch",
+  "you can help the team in lots of ways: batting, bowling, fielding, backing up and encouraging mates",
+  "keep a short memory: notice it, let it go, be ready for the next ball",
   "watching the ball closely and playing your shots with confidence",
   "nerves are normal and just mean you care",
   "being a great teammate and having fun",
-  "every ball is a fresh start, whether batting, bowling or fielding",
 ];
 
 /** Liam's most recent thought from the last 14 days that is safe to pass to the AI. */
@@ -62,10 +68,11 @@ async function ensureNote(player: Player, slot: ScheduleSlot, dateKey: string, n
     text = await coachLine(
       `Write a short, calm, positive note for a young cricketer to read just before ${slot.kind === "match" ? "a game" : "cricket training"} (${slot.title}). ` +
         `Theme: ${theme}. Help them feel relaxed so they enjoy batting, bowling and fielding instead of worrying about mistakes. ` +
-        `Never say "fail", "let down" or "disappoint".` +
+        `Never say "fail", "let down" or "disappoint". ` +
+        `Don't fall back on "it happens to everyone", "even the best get out" or similar reassurance; give a fresh angle on the theme instead.` +
         (player.mindWord ? ` Their own reset word is "${player.mindWord}"; you may mention it.` : "") +
         (hero
-          ? ` Their favourite cricketer is ${hero}. You may say that even ${hero} gets out, gets hit for runs or misfields sometimes, but never state specific scores, stats or match facts about them.`
+          ? ` Their favourite cricketer is ${hero}. You may mention ${hero} as someone who plays with focus and resets after tough moments, but never state specific scores, stats or match facts about them, and don't say that ${hero} also gets out or makes mistakes.`
           : "") +
         (thought
           ? ` Recently the player wrote this about how they feel: "${thought}". If it fits, gently speak to that feeling without quoting it. Don't give medical or psychological advice.`

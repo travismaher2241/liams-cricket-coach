@@ -2,7 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { markLessonDone, setMindWord } from "@/app/actions/player";
-import { RESET_STEPS, type Lesson, type ToughMoment } from "@/content/mind";
+import { resetSteps, type Lesson, type ToughMoment } from "@/content/mind";
 
 /** One short screen at a time, big Next button. */
 export function LessonRunner({ lesson, word }: { lesson: Lesson; word: string | null }) {
@@ -108,8 +108,8 @@ export function WordPicker({ words, current }: { words: string[]; current: strin
 }
 
 /** The reset after a tough moment, step by step. */
-export function ResetFlow({ what, word }: { what: ToughMoment; word: string | null }) {
-  const steps = RESET_STEPS[what];
+export function ResetFlow({ what, opener, word }: { what: ToughMoment; opener: number; word: string | null }) {
+  const steps = resetSteps(what, opener);
   const [i, setI] = useState(0);
   const s = steps[i];
   return (

@@ -20,7 +20,7 @@ function Ico({ k }: { k: string }) {
 }
 import { requirePlayerView } from "@/lib/auth";
 import { preSessionNote, pushPublicKey, scheduleFor } from "@/lib/mind";
-import { LESSONS, MIND_WORDS, TOUGH_MOMENTS, nextSession, whenLabel } from "@/content/mind";
+import { LESSONS, MIND_WORDS, OUTLOOKS, TOUGH_MOMENTS, nextSession, pickIndex, whenLabel } from "@/content/mind";
 import PushToggle from "@/components/PushToggle";
 import { WordPicker } from "@/components/Mind";
 
@@ -29,6 +29,8 @@ export default async function MindPage() {
   const [note, vapid] = await Promise.all([preSessionNote(player), pushPublicKey()]);
   const next = nextSession(scheduleFor(player));
   const done = new Set(player.mindDone ?? []);
+  // A different outlook on each visit, so this card doesn't say the same thing every time.
+  const outlook = OUTLOOKS[pickIndex(OUTLOOKS.length)];
 
   return (
     <main className="flex flex-col gap-4">
@@ -55,8 +57,8 @@ export default async function MindPage() {
 
       <section className="card border-gold/60">
         <p className="label text-gold">Remember</p>
-        <p className="mt-1 text-2xl font-bold leading-snug">It&apos;s OK to get out. It happens to the best of us.</p>
-        <p className="mt-1 text-muted">Getting hit for four or six, or misfielding, happens to everyone too. They&apos;re all part of the game, and they give you fun things to get better at.</p>
+        <p className="mt-1 text-2xl font-bold leading-snug">{outlook.big}</p>
+        <p className="mt-1 text-muted">{outlook.small}</p>
       </section>
 
       <section className="card">

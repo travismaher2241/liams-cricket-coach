@@ -101,8 +101,8 @@ export const LESSONS: Lesson[] = [
     icon: "🧤",
     title: "Misfields happen",
     steps: [
-      "Every fielder misfields sometimes. The ball bounces funny, the grass is bumpy, it's quick. It happens to everyone.",
-      "Even the best fielders in the world drop catches and let balls through.",
+      "A cricket ball is hard, fast and bounces funny on bumpy grass. Fielding is one of the hardest skills in the game.",
+      "The difference between fielders isn't who never fumbles. It's how quickly they're ready for the next one.",
       "What great fielders do next: clap their hands, say \"next one\", and get ready again.",
       "Each misfield shows you something to practise. That's a reason to enjoy training, not a reason to feel bad.",
     ],
@@ -150,16 +150,16 @@ export const LESSON_BY_ID = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
 export const NOTE_FALLBACKS: Record<SessionKind, string[]> = {
   match: [
     "If a batter hits you for four, that's their job. Your job is the next ball. Run in and enjoy it.",
-    "Everyone misfields sometimes, even the best. Clap your hands, say \"next one\", and get ready again.",
-    "Game day! Getting out is part of cricket, even for the best. Watch the ball, play your shots and enjoy it.",
+    "If you misfield today, make up for it with energy: back up, chase hard, and want the next one.",
+    "Game day! Judge yourself on effort, not the scoreboard. Watch the ball, play your shots and enjoy it.",
     "Your only job today is to watch the ball and have fun with your mates. Whatever happens, you're part of the team.",
-    "Every batter gets out. Bradman did 70 times in Tests! So relax, back yourself and play the ball.",
+    "Every ball is a fresh start. Whatever happened on the last one, the next one doesn't know about it.",
     "Nervous just means you care. Take a big breath, watch the ball, and have a go.",
     "Play the ball, not the worry. If you get out playing your shot, that's a good out.",
   ],
   training: [
     "Training is where getting hit for four or misfielding is a good thing. It shows you what to practise next.",
-    "Bowl your best ball today, and if it goes for six, smile and go again. Every bowler gets hit.",
+    "Bowl your best ball today. If it goes for six, work out what it told you and try something on the next one.",
     "Training is the place to try things. Have a go at your shots and see what happens.",
     "Mistakes at training are how you learn. Swing freely, watch the ball and enjoy it.",
     "Today, practise playing your shots with confidence. Getting out in the nets is totally fine.",
@@ -176,27 +176,101 @@ export const TOUGH_MOMENTS: { key: ToughMoment; icon: string; label: string }[] 
   { key: "misfield", icon: "🧤", label: "I misfielded or dropped one" },
 ];
 
-export const RESET_STEPS: Record<ToughMoment, { big: string; small: string }[]> = {
+/**
+ * A short perspective: a headline and one or two sentences. Used for the
+ * "Remember" card and as the first screen of a tough-moment reset.
+ */
+export interface Outlook {
+  big: string;
+  small: string;
+}
+
+/**
+ * Different ways of looking at a tough moment, so the Mind tab doesn't repeat
+ * the same reassurance every time. Each one is a different angle (next ball,
+ * learning, controllables, credit to the opponent, effort, response, team).
+ * Keep away from "it happens to everyone" style lines: each entry should offer a new angle.
+ */
+export const OUTLOOKS: Outlook[] = [
+  { big: "The next ball doesn't know what happened.", small: "Every ball starts from zero. The bowler resets, the batter resets, the field resets. You get to reset too." },
+  { big: "Control what you can control.", small: "You can't control the pitch, the umpire or a great ball. You can control your effort, your attitude and how ready you are for the next one." },
+  { big: "Every mistake is information.", small: "A dropped catch tells you something about your hands. Getting bowled tells you something about your feet. Keep the lesson, drop the feeling." },
+  { big: "Sometimes the other player wins the moment.", small: "A great ball gets good batters out. A great shot beats good bowling. Give them credit, then get ready for your turn." },
+  { big: "Judge yourself on effort, not the scoreboard.", small: "Did you watch the ball, back your shot and run hard? Then you did your job, whatever the numbers say." },
+  { big: "How you respond is what people notice.", small: "Anyone looks good when it's going well. The next ball after a bad one is where you show what kind of player you are." },
+  { big: "Body language is a skill.", small: "Head up, shoulders back, walk with purpose. It tells the other team nothing, and it tells your own brain you're fine." },
+  { big: "One moment isn't the whole game.", small: "A game has hundreds of balls in it. One going wrong is a tiny slice. There's plenty left to make a difference." },
+  { big: "Brave beats safe.", small: "Players who are scared of mistakes freeze up. Players who accept them swing freely, bowl their best ball and go hard for the catch." },
+  { big: "You've got more than one way to help.", small: "If your batting has a quiet day, a sharp bit of fielding, a good over or a run-out can still change the game." },
+  { big: "Keep a short memory.", small: "Notice what happened, let it go, and be switched on for what comes next. The quicker you move on, the better you play." },
+  { big: "Tough moments mean you're in the game.", small: "You can only get out if you're batting, and only get hit if you're bowling. Being in the action is the whole point." },
+  { big: "Learning beats looking good.", small: "Trying a shot and getting it wrong is better than never trying it. That's how players get better quickly." },
+  { big: "Your team needs you in the next moment.", small: "Your mates need your energy now, not you stuck on the last ball. Get back in the game for them." },
+];
+
+/**
+ * The first screen of each reset: a different outlook each time, picked at
+ * random, so "I got out" doesn't open with the same line every visit.
+ */
+export const RESET_OPENERS: Record<ToughMoment, Outlook[]> = {
   out: [
-    { big: "That's OK.", small: "Every batter gets out. Even the best in the world. You had a go." },
+    { big: "That innings is done.", small: "You can't change it now. What you can choose is what you take from it and how you walk off." },
+    { big: "Give the bowler credit.", small: "Sometimes a good ball beats you. That's cricket working the way it should. Next time, you'll have seen that one before." },
+    { big: "What did it teach you?", small: "Was it your feet, your shot choice, or just a good ball? Pick one thing, then park it for training." },
+    { big: "Your effort still counts.", small: "If you watched the ball and backed your shot, you did your job. The result doesn't change that." },
+    { big: "Runs are only one part of it.", small: "You can still have a big say in this game in the field. A catch, a run-out, a tight over. Get ready to make it happen." },
+    { big: "Head up on the walk back.", small: "Walk off like someone who'll be back out there next week, because you will be." },
+  ],
+  hit: [
+    { big: "Give the batter credit.", small: "That was a good shot. Nod to yourself, then think about where the next one is going." },
+    { big: "What did that ball tell you?", small: "Too full? Too short? Drifting onto the pads? Fix one small thing for the next ball." },
+    { big: "There's more than one ball in an over.", small: "One went for runs. You've still got the rest to bowl. A good over can have a boundary in it." },
+    { big: "Stay brave.", small: "Bowling it slower and safer gets hit too. Run in hard and bowl the ball you want to bowl." },
+    { big: "Don't let them see it.", small: "The batter is watching to see if that got to you. Turn, walk back with your head up, and show them it didn't." },
+    { big: "Think like a bowler.", small: "If they like hitting it there, that's a clue. Have a chat with your captain about the field or try a different line." },
+  ],
+  misfield: [
+    { big: "Short memory.", small: "The best fielders let the last one go fast. Notice it, drop it, and be ready." },
+    { big: "Make it up with energy.", small: "Back up the next throw, chase hard, gee up the bowler. Effort in the field gets noticed way more than one fumble." },
+    { big: "Name it, then leave it.", small: "Eyes off the ball? Stiff hands? Bad bounce? Name it in a word, then save it for training." },
+    { big: "Want the next one.", small: "The worst thing is hoping it doesn't come to you. Get low, get ready, and want the ball." },
+    { big: "Back your bowler.", small: "Say something positive to the bowler. Helping a mate is the quickest way to get your own head back in the game." },
+  ],
+};
+
+/** The steps after the opener. */
+export const RESET_STEPS: Record<ToughMoment, Outlook[]> = {
+  out: [
     { big: "One big breath", small: "In through your nose for 4… out through your mouth for 6." },
     { big: "“Next time.”", small: "Say it to yourself. That innings is finished. The next one is brand new." },
     { big: "Cheer your mates", small: "Pads off, then clap your teammates on. Being a great teammate counts just as much." },
     { big: "One good thing", small: "Think of one thing you did well today. A good shot, a good leave, running hard. There's always something." },
   ],
   hit: [
-    { big: "That's their job!", small: "A batter's job is to score runs. Every bowler in the world gets hit for four and six." },
     { big: "One big breath", small: "In through your nose for 4… out through your mouth for 6, on the walk back to your mark." },
     { big: "“Next ball.”", small: "That ball is finished. Pick your spot for the next one." },
     { big: "Run in and back yourself", small: "Brave bowlers take wickets. Bowl your best ball." },
   ],
   misfield: [
-    { big: "Happens to everyone", small: "Every fielder misfields and drops catches sometimes, even the best in the world." },
     { big: "Clap it off", small: "Clap your hands once and say “next one”." },
     { big: "Get ready again", small: "Walk in with the bowler, low and ready. You want the next one to come to you." },
     { big: "Something to practise", small: "That's a reason to enjoy training. Getting better is the fun part." },
   ],
 };
+
+/** A random index for a pool, different from `avoid` when the pool allows it. */
+export function pickIndex(len: number, rand = Math.random, avoid?: number) {
+  if (len <= 1) return 0;
+  let i = Math.floor(rand() * len) % len;
+  if (avoid != null && i === avoid) i = (i + 1) % len;
+  return i;
+}
+
+/** Full reset for a tough moment: the chosen opener, then the fixed steps. */
+export function resetSteps(what: ToughMoment, opener: number): Outlook[] {
+  const pool = RESET_OPENERS[what];
+  return [pool[((opener % pool.length) + pool.length) % pool.length], ...RESET_STEPS[what]];
+}
 
 export const RESET_LINE = "Breathe. \"Next time.\" Cheer your mates.";
 
