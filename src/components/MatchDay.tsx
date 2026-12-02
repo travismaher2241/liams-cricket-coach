@@ -84,7 +84,7 @@ export default function MatchDay({ eventId, title, battingFocus }: { eventId: st
         <Link href="/play/mind" className="btn-ghost">Tough moment? Out, hit for six or a misfield</Link>
         <Link href="/play/match/new" className="btn-ghost">After the game: review it</Link>
       </section>
-      <p className="text-center text-sm text-muted">Getting out, a bad ball or a dropped catch happens to every cricketer. Enjoy your cricket!</p>
+      <p className="text-center text-sm text-muted">Whatever happens out there, the next ball is a fresh start. Enjoy your cricket!</p>
     </main>
   );
 }

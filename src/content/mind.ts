@@ -89,7 +89,7 @@ export const LESSONS: Lesson[] = [
     title: "Hit for four or six?",
     steps: [
       "A batter's whole job is to score runs. So when they hit you for four or six, they're just doing their job.",
-      "It happens to every bowler in the world. The best Test bowlers get hit for six too, and they keep running in.",
+      "Give them credit for a good shot, then think about what that ball told you: too full, too short, or in their hitting zone.",
       "Bowlers who take wickets are the ones brave enough to keep bowling their best ball.",
       "Next ball: breathe, walk back to your mark, pick your spot, and run in.",
       "Getting hit is a good thing at training. It shows you something to practise, and getting better is the fun part.",
