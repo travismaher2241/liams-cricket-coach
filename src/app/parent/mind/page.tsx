@@ -59,8 +59,9 @@ export default async function MindParent({ searchParams }: { searchParams: Promi
         <p className="mb-3 text-sm text-muted">
           The minutes box is how long each session usually runs. About 15 minutes after it ends, {player.displayName} gets a reminder to add his training update (or record the
           game), unless he&apos;s already done it. {player.displayName} gets a short positive note in the app from about 2 hours before each of these (Melbourne time). Gemini writes each note
-          around one calm theme: getting out is normal, getting hit for four or six is the batter&apos;s job, everyone misfields, watch the ball, nerves mean you care, teammates,
-          or a fresh start. If he&apos;s named a favourite cricketer in his setup, notes can mention that even they have those moments. Built-in lines are the backup.
+          around one calm theme, picked from a rotating set: a fresh start every ball, controlling what he can control, learning from mistakes, giving the opponent credit,
+          effort over the scoreboard, how he responds, body language, being brave, other ways to help the team, a short memory, watching the ball, nerves and teammates.
+          If he&apos;s named a favourite cricketer in his setup, notes can mention them as a role model. Built-in lines are the backup.
         </p>
         <form action={saveWeeklySchedule} className="flex flex-col gap-2">
           {rows.map((r, i) => (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SCHEDULE, LESSONS, NOTE_FALLBACKS, RESET_STEPS, cleanSchedule, formatTime, isDistress, nextSession, sessionDueForAfterPush, sessionEndedToday, sessionDueForPush, sessionNow } from "@/content/mind";
+import { DEFAULT_SCHEDULE, LESSONS, NOTE_FALLBACKS, OUTLOOKS, RESET_OPENERS, RESET_STEPS, pickIndex, resetSteps, cleanSchedule, formatTime, isDistress, nextSession, sessionDueForAfterPush, sessionEndedToday, sessionDueForPush, sessionNow } from "@/content/mind";
 
 // November = AEDT (UTC+11).
 describe("mind schedule", () => {
@@ -35,6 +35,24 @@ describe("mind schedule", () => {
   it("covers bowling and fielding, not just batting", () => {
     expect(LESSONS.map((l) => l.id)).toEqual(expect.arrayContaining(["ok-to-get-out", "hit-for-four", "misfields"]));
     expect(Object.keys(RESET_STEPS)).toEqual(["out", "hit", "misfield"]);
+  });
+  it("offers varied outlooks instead of repeating 'it happens to everyone'", () => {
+    const lines = [...OUTLOOKS, ...Object.values(RESET_OPENERS).flat(), ...NOTE_FALLBACKS.match, ...NOTE_FALLBACKS.training].map((o) =>
+      typeof o === "string" ? o : `${o.big} ${o.small}`,
+    );
+    for (const l of lines) expect(l).not.toMatch(/happens to (every|all|the best)|even the best|batting order|fail|disappoint/i);
+    expect(OUTLOOKS.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(OUTLOOKS.map((o) => o.big)).size).toBe(OUTLOOKS.length);
+    for (const k of ["out", "hit", "misfield"] as const) expect(RESET_OPENERS[k].length).toBeGreaterThanOrEqual(4);
+  });
+  it("starts each reset with the chosen opener, then the usual steps", () => {
+    const s = resetSteps("out", 2);
+    expect(s[0]).toBe(RESET_OPENERS.out[2]);
+    expect(s.slice(1)).toEqual(RESET_STEPS.out);
+    expect(resetSteps("hit", 99)[0]).toBe(RESET_OPENERS.hit[99 % RESET_OPENERS.hit.length]);
+    expect(pickIndex(5, () => 0.99)).toBe(4);
+    expect(pickIndex(5, () => 0, 0)).toBe(1);
+    expect(pickIndex(1)).toBe(0);
   });
   it("spots thoughts that need a grown-up, not normal cricket nerves", () => {
     expect(isDistress("I feel like nobody likes me at cricket")).toBe(true);
