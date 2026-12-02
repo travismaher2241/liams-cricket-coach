@@ -52,6 +52,16 @@ const FALLBACK_HELLO = [
   "Have fun with it. There's no wrong way to start.",
 ];
 
+const GAME_DAY_HELLO = [
+  "Game day. No drills today, just watch the ball and enjoy it.",
+  "It's game day. Save your energy for the field.",
+  "Game day. You've done the work, now go and play.",
+];
+
+export function gameDayHello(seed: number) {
+  return GAME_DAY_HELLO[seed % GAME_DAY_HELLO.length];
+}
+
 export function fallbackHello(seed: number) {
   return FALLBACK_HELLO[seed % FALLBACK_HELLO.length];
 }

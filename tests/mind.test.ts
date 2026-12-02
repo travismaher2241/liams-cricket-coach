@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SCHEDULE, LESSONS, NOTE_FALLBACKS, OUTLOOKS, RESET_OPENERS, RESET_STEPS, pickIndex, resetSteps, cleanSchedule, formatTime, isDistress, nextSession, sessionDueForAfterPush, sessionEndedToday, sessionDueForPush, sessionNow } from "@/content/mind";
+import { gameToday, DEFAULT_SCHEDULE, LESSONS, NOTE_FALLBACKS, OUTLOOKS, RESET_OPENERS, RESET_STEPS, pickIndex, resetSteps, cleanSchedule, formatTime, isDistress, nextSession, sessionDueForAfterPush, sessionEndedToday, sessionDueForPush, sessionNow } from "@/content/mind";
 
 // November = AEDT (UTC+11).
 describe("mind schedule", () => {
@@ -44,6 +44,11 @@ describe("mind schedule", () => {
     expect(OUTLOOKS.length).toBeGreaterThanOrEqual(10);
     expect(new Set(OUTLOOKS.map((o) => o.big)).size).toBe(OUTLOOKS.length);
     for (const k of ["out", "hit", "misfield"] as const) expect(RESET_OPENERS[k].length).toBeGreaterThanOrEqual(4);
+  });
+  it("knows when today is a game day (Melbourne time)", () => {
+    expect(gameToday(DEFAULT_SCHEDULE, new Date("2026-12-02T04:00:00Z"))?.id).toBe("wed"); // Wed 3pm Melbourne
+    expect(gameToday(DEFAULT_SCHEDULE, new Date("2026-12-01T04:00:00Z"))).toBeNull(); // Tue
+    expect(gameToday(DEFAULT_SCHEDULE, new Date("2026-12-02T14:00:00Z"))).toBeNull(); // Thu 1am Melbourne
   });
   it("starts each reset with the chosen opener, then the usual steps", () => {
     const s = resetSteps("out", 2);

@@ -322,6 +322,12 @@ export function sessionNow(schedule: ScheduleSlot[], now = new Date()) {
   return null;
 }
 
+/** Today's game from the weekly routine (Melbourne day), or null. Used to skip drills on game days. */
+export function gameToday(schedule: ScheduleSlot[], now = new Date()) {
+  const { day } = melbNow(now);
+  return schedule.find((s) => s.kind === "match" && s.day === day) ?? null;
+}
+
 /** Next session from now (today later on, or the coming days), with days ahead. */
 export function nextSession(schedule: ScheduleSlot[], now = new Date()) {
   if (!schedule.length) return null;
