@@ -6,10 +6,10 @@ import { requirePlayerView } from "@/lib/auth";
 import { dailyChallenge, recommend, dateSeed } from "@/lib/recommend";
 import { personalBests, recentAchievements, recommendContext, upcomingEvents, pendingReveals } from "@/lib/data";
 import { weekKey } from "@/lib/quizEngine";
-import { fallbackHello } from "@/lib/coachAI";
+import { fallbackHello, gameDayHello } from "@/lib/coachAI";
 import { AREA_LABEL } from "@/content/drills";
 import { preSessionNote, pushPublicKey, scheduleFor } from "@/lib/mind";
-import { sessionEndedToday } from "@/content/mind";
+import { gameToday, sessionEndedToday } from "@/content/mind";
 import { getSessionLog, listMatches } from "@/db/repo";
 import PushToggle from "@/components/PushToggle";
 
@@ -38,12 +38,15 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
     : true;
   const nextMatch = events.find((e) => e.type === "match");
   const matchSoon = nextMatch && nextMatch.startsAt.getTime() - Date.now() < 2 * 86400000;
+  // No drill on a game day: from the weekly routine, or a match on the calendar today (Melbourne).
+  const melbDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
+  const isGameDay = !!gameToday(scheduleFor(player)) || (!!nextMatch && melbDate(nextMatch.startsAt) === melbDate(new Date()));
 
   return (
     <main className="flex flex-col gap-4">
       <header>
         <p className="label">G&apos;day {player.displayName}</p>
-        <h1 className="h-display text-3xl leading-tight">{fallbackHello(dateSeed(new Date()))}</h1>
+        <h1 className="h-display text-3xl leading-tight">{isGameDay ? gameDayHello(dateSeed(new Date())) : fallbackHello(dateSeed(new Date()))}</h1>
       </header>
 
       {note && (
@@ -80,7 +83,7 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
         </Link>
       )}
 
-      {challenge && !skip && (
+      {challenge && !skip && !isGameDay && (
         <section className="card border-turf/60">
           <p className="label text-turf">Today&apos;s challenge · {challenge.minutes} min</p>
           <h2 className="mt-1 text-2xl font-bold">{challenge.name}</h2>
@@ -100,14 +103,21 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
           </div>
         </section>
       )}
-      {skip && (
+      {skip && !isGameDay && (
         <section className="card">
           <p className="text-lg font-semibold">No worries</p>
           <p className="text-muted">Rest is part of training too. Enjoy your day!</p>
         </section>
       )}
 
-      {focusDrill && (
+      {isGameDay && (
+        <section className="card">
+          <p className="label">No challenge today</p>
+          <p className="mt-1 text-muted">It&apos;s game day, so there&apos;s no drill. Rest up and save your energy for the game.</p>
+        </section>
+      )}
+
+      {focusDrill && !isGameDay && (
         <section className="card">
           <p className="label">Your focus</p>
           <p className="mt-1 text-xl font-semibold">“{focusDrill.cues[0]}”</p>
