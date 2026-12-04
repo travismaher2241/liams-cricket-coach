@@ -19,7 +19,7 @@ function Ico({ k }: { k: string }) {
   return <I size={22} strokeWidth={1.75} className="shrink-0 text-turf" aria-hidden />;
 }
 import { requirePlayerView } from "@/lib/auth";
-import { preSessionNote, pushPublicKey, scheduleFor } from "@/lib/mind";
+import { preSessionNote, pushPublicKey, scheduleToday } from "@/lib/mind";
 import { LESSONS, MIND_WORDS, OUTLOOKS, TOUGH_MOMENTS, nextSession, pickIndex, whenLabel } from "@/content/mind";
 import PushToggle from "@/components/PushToggle";
 import { WordPicker } from "@/components/Mind";
@@ -27,7 +27,7 @@ import { WordPicker } from "@/components/Mind";
 export default async function MindPage() {
   const { player } = await requirePlayerView();
   const [note, vapid] = await Promise.all([preSessionNote(player), pushPublicKey()]);
-  const next = nextSession(scheduleFor(player));
+  const next = nextSession(await scheduleToday(player));
   const done = new Set(player.mindDone ?? []);
   // A different outlook on each visit, so this card doesn't say the same thing every time.
   const outlook = OUTLOOKS[pickIndex(OUTLOOKS.length)];

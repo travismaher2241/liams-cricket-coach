@@ -41,7 +41,7 @@ export default async function Schedule() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs text-muted">{player.displayName} sees only the next match or two on his home screen, plus Match Day mode within 2 days of a match.</p>
+        <p className="mt-3 text-xs text-muted">{player.displayName} sees only the next match or two on his home screen, plus Match Day mode within 2 days of a match. An extra one-off match (say, filling in for another team) also gets the pre-game note, phone reminder and post-game review, just like his weekly game.</p>
       </Section>
     </div>
   );

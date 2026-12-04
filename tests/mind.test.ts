@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameToday, DEFAULT_SCHEDULE, LESSONS, NOTE_FALLBACKS, OUTLOOKS, RESET_OPENERS, RESET_STEPS, pickIndex, resetSteps, cleanSchedule, formatTime, isDistress, nextSession, sessionDueForAfterPush, sessionEndedToday, sessionDueForPush, sessionNow } from "@/content/mind";
+import { gameToday, DEFAULT_SCHEDULE, LESSONS, NOTE_FALLBACKS, OUTLOOKS, RESET_OPENERS, RESET_STEPS, pickIndex, resetSteps, cleanSchedule, formatTime, isDistress, nextSession, sessionDueForAfterPush, sessionEndedToday, sessionDueForPush, sessionNow, withTodaysGames } from "@/content/mind";
 
 // November = AEDT (UTC+11).
 describe("mind schedule", () => {
@@ -71,5 +71,22 @@ describe("mind schedule", () => {
     expect(sessionDueForAfterPush([{ ...DEFAULT_SCHEDULE[0], durationMin: 60 }], new Date("2026-11-30T06:20:00Z"))?.slot.id).toBe("mon"); // 1h session
     expect(sessionEndedToday(DEFAULT_SCHEDULE, new Date("2026-11-30T09:00:00Z"))?.slot.id).toBe("mon"); // 8pm
     expect(sessionEndedToday(DEFAULT_SCHEDULE, new Date("2026-11-30T05:00:00Z"))).toBeNull(); // 4pm, still on
+  });
+});
+
+describe("one-off games", () => {
+  // Fri 4 Dec 2026, 6pm Melbourne (AEDT) = 07:00Z
+  const ev = { id: "x1", type: "match", title: "U15s vs Kew", startsAt: new Date("2026-12-04T07:00:00Z") };
+  it("adds today's calendar game to the schedule", () => {
+    const s = withTodaysGames(DEFAULT_SCHEDULE, [ev], new Date("2026-12-04T03:00:00Z"));
+    expect(s.find((x) => x.id === "ev-x1")).toMatchObject({ day: 5, time: "18:00", kind: "match", title: "U15s vs Kew" });
+    expect(sessionNow(s, new Date("2026-12-04T05:30:00Z"))?.slot.id).toBe("ev-x1");
+    expect(sessionDueForAfterPush(s, new Date("2026-12-04T09:45:00Z"))?.slot.id).toBe("ev-x1");
+  });
+  it("ignores other days, non-games and the weekly game repeated on the calendar", () => {
+    expect(withTodaysGames(DEFAULT_SCHEDULE, [ev], new Date("2026-12-03T03:00:00Z"))).toHaveLength(3);
+    expect(withTodaysGames(DEFAULT_SCHEDULE, [{ ...ev, type: "training" }], new Date("2026-12-04T03:00:00Z"))).toHaveLength(3);
+    const wed = { ...ev, startsAt: new Date("2026-12-02T06:00:00Z") }; // Wed 5pm
+    expect(withTodaysGames(DEFAULT_SCHEDULE, [wed], new Date("2026-12-02T03:00:00Z"))).toHaveLength(3);
   });
 });

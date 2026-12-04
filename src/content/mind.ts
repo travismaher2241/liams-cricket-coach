@@ -421,3 +421,28 @@ export const THOUGHT_PROMPTS = [
   "Anything worrying you a bit?",
   "What went well this week?",
 ];
+
+/**
+ * One-off games from the calendar (e.g. filling in for another team), turned into
+ * slots for today so they get the same pre-game note, phone notifications and
+ * post-game review as the weekly game. Skips a calendar game that is just the
+ * weekly game again (same day, within an hour of the routine time).
+ */
+export function withTodaysGames(
+  schedule: ScheduleSlot[],
+  events: { id: string; type: string; title: string; startsAt: Date }[],
+  now = new Date(),
+): ScheduleSlot[] {
+  const n = melbNow(now);
+  const extra: ScheduleSlot[] = [];
+  for (const e of events) {
+    if (e.type !== "match") continue;
+    const m = melbNow(e.startsAt);
+    if (m.dateKey !== n.dateKey) continue;
+    const dup = schedule.some((s) => s.kind === "match" && s.day === m.day && Math.abs(slotMinutes(s.time) - m.minutes) <= 60);
+    if (dup) continue;
+    const time = `${String(Math.floor(m.minutes / 60)).padStart(2, "0")}:${String(m.minutes % 60).padStart(2, "0")}`;
+    extra.push({ id: `ev-${e.id}`, day: m.day, time, kind: "match", title: e.title.slice(0, 60) || "Game" });
+  }
+  return [...schedule, ...extra];
+}

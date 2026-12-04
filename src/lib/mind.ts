@@ -12,11 +12,18 @@ import {
   sessionDueForAfterPush,
   sessionDueForPush,
   sessionNow,
+  withTodaysGames,
   type ScheduleSlot,
 } from "@/content/mind";
 
 export function scheduleFor(player: Player): ScheduleSlot[] {
   return player.weeklySchedule == null ? DEFAULT_SCHEDULE : cleanSchedule(player.weeklySchedule);
+}
+
+/** Weekly routine plus any one-off game on the calendar today. */
+export async function scheduleToday(player: Player, now = new Date()): Promise<ScheduleSlot[]> {
+  const events = await repo.listEvents(player.id, new Date(now.getTime() - 86400000)).catch(() => []);
+  return withTodaysGames(scheduleFor(player), events, now);
 }
 
 const THEMES = [
@@ -87,7 +94,7 @@ async function ensureNote(player: Player, slot: ScheduleSlot, dateKey: string, n
 
 /** The positive note for the session happening around now, or null. */
 export async function preSessionNote(player: Player, now = new Date()) {
-  const cur = sessionNow(scheduleFor(player), now);
+  const cur = sessionNow(await scheduleToday(player, now), now);
   if (!cur) return null;
   const note = await ensureNote(player, cur.slot, cur.dateKey, now);
   return { slot: cur.slot, minutesUntil: cur.minutesUntil, text: note.text };
@@ -139,7 +146,8 @@ export async function sendDueNotes(now = new Date()) {
   const players = await repo.listPlayers();
   const out: { player: string; slot: string; sent: number }[] = [];
   for (const p of players) {
-    const after = sessionDueForAfterPush(scheduleFor(p), now);
+    const schedule = await scheduleToday(p, now);
+    const after = sessionDueForAfterPush(schedule, now);
     if (after) {
       const flag = `after-${after.dateKey}-${after.slot.id}`;
       const already = await repo.getFlag(p.id, flag);
@@ -158,7 +166,7 @@ export async function sendDueNotes(now = new Date()) {
         out.push({ player: p.id, slot: `after-${after.slot.id}`, sent });
       }
     }
-    const due = sessionDueForPush(scheduleFor(p), now);
+    const due = sessionDueForPush(schedule, now);
     if (!due) continue;
     const note = await ensureNote(p, due.slot, due.dateKey, now);
     if (note.pushedAt) continue;
