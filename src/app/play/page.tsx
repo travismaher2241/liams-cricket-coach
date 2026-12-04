@@ -8,7 +8,7 @@ import { personalBests, recentAchievements, recommendContext, upcomingEvents, pe
 import { weekKey } from "@/lib/quizEngine";
 import { fallbackHello, gameDayHello } from "@/lib/coachAI";
 import { AREA_LABEL } from "@/content/drills";
-import { preSessionNote, pushPublicKey, scheduleFor } from "@/lib/mind";
+import { preSessionNote, pushPublicKey, scheduleFor, scheduleToday } from "@/lib/mind";
 import { gameToday, sessionEndedToday } from "@/content/mind";
 import { getSessionLog, listMatches } from "@/db/repo";
 import PushToggle from "@/components/PushToggle";
@@ -30,7 +30,7 @@ export default async function PlayerHome({ searchParams }: { searchParams: Promi
     pushPublicKey(),
   ]);
   const [weeklyDone] = await listQuizAttempts(player.id, { kind: "weekly", weekKey: weekKey(new Date()) });
-  const ended = sessionEndedToday(scheduleFor(player));
+  const ended = sessionEndedToday(await scheduleToday(player));
   const endedLogged = ended
     ? ended.slot.kind === "match"
       ? (await listMatches(player.id)).some((m) => m.matchDate === ended.dateKey)
