@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { requirePlayerView } from "@/lib/auth";
-import { scheduleFor } from "@/lib/mind";
+import { scheduleToday } from "@/lib/mind";
 import Checkin from "@/components/Checkin";
 
 export default async function AfterPage({ searchParams }: { searchParams: Promise<{ slot?: string }> }) {
   const { player } = await requirePlayerView();
   const { slot: slotId } = await searchParams;
-  const slot = scheduleFor(player).find((s) => s.id === slotId && s.kind === "training");
+  const slot = (await scheduleToday(player)).find((s) => s.id === slotId && s.kind === "training");
   return (
     <main className="flex flex-col gap-4">
       <Link href="/play/review" className="text-sm text-muted">‹ Back</Link>

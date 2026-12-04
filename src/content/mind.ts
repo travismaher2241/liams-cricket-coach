@@ -423,10 +423,11 @@ export const THOUGHT_PROMPTS = [
 ];
 
 /**
- * One-off games from the calendar (e.g. filling in for another team), turned into
- * slots for today so they get the same pre-game note, phone notifications and
- * post-game review as the weekly game. Skips a calendar game that is just the
- * weekly game again (same day, within an hour of the routine time).
+ * One-off games and training sessions from the calendar (e.g. filling in for
+ * another team), turned into slots for today so they get the same pre-session
+ * note, phone notifications and after-session review as the weekly routine.
+ * Skips a calendar entry that is just a weekly session again (same kind, same
+ * day, within an hour of the routine time).
  */
 export function withTodaysGames(
   schedule: ScheduleSlot[],
@@ -436,13 +437,14 @@ export function withTodaysGames(
   const n = melbNow(now);
   const extra: ScheduleSlot[] = [];
   for (const e of events) {
-    if (e.type !== "match") continue;
+    if (e.type !== "match" && e.type !== "training") continue;
+    const kind: SessionKind = e.type;
     const m = melbNow(e.startsAt);
     if (m.dateKey !== n.dateKey) continue;
-    const dup = schedule.some((s) => s.kind === "match" && s.day === m.day && Math.abs(slotMinutes(s.time) - m.minutes) <= 60);
+    const dup = schedule.some((s) => s.kind === kind && s.day === m.day && Math.abs(slotMinutes(s.time) - m.minutes) <= 60);
     if (dup) continue;
     const time = `${String(Math.floor(m.minutes / 60)).padStart(2, "0")}:${String(m.minutes % 60).padStart(2, "0")}`;
-    extra.push({ id: `ev-${e.id}`, day: m.day, time, kind: "match", title: e.title.slice(0, 60) || "Game" });
+    extra.push({ id: `ev-${e.id}`, day: m.day, time, kind, title: e.title.slice(0, 60) || (kind === "match" ? "Game" : "Training") });
   }
   return [...schedule, ...extra];
 }

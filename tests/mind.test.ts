@@ -85,7 +85,8 @@ describe("one-off games", () => {
   });
   it("ignores other days, non-games and the weekly game repeated on the calendar", () => {
     expect(withTodaysGames(DEFAULT_SCHEDULE, [ev], new Date("2026-12-03T03:00:00Z"))).toHaveLength(3);
-    expect(withTodaysGames(DEFAULT_SCHEDULE, [{ ...ev, type: "training" }], new Date("2026-12-04T03:00:00Z"))).toHaveLength(3);
+    expect(withTodaysGames(DEFAULT_SCHEDULE, [{ ...ev, type: "rest" }], new Date("2026-12-04T03:00:00Z"))).toHaveLength(3);
+    expect(withTodaysGames(DEFAULT_SCHEDULE, [{ ...ev, type: "training" }], new Date("2026-12-04T03:00:00Z"))[3]).toMatchObject({ kind: "training" });
     const wed = { ...ev, startsAt: new Date("2026-12-02T06:00:00Z") }; // Wed 5pm
     expect(withTodaysGames(DEFAULT_SCHEDULE, [wed], new Date("2026-12-02T03:00:00Z"))).toHaveLength(3);
   });

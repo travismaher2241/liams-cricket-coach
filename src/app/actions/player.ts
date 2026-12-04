@@ -165,8 +165,8 @@ export async function saveCheckin(input: { slotId: string; feeling: number | nul
   const pid = await playerId();
   const p = await repo.getPlayer(pid);
   if (!p) return;
-  const { scheduleFor } = await import("@/lib/mind");
-  const slot = scheduleFor(p).find((s) => s.id === input.slotId);
+  const { scheduleToday } = await import("@/lib/mind");
+  const slot = (await scheduleToday(p)).find((s) => s.id === input.slotId);
   const dateKey = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Melbourne" });
   const id = slot ? `${dateKey}-${slot.id}` : `${dateKey}-extra-${Date.now().toString(36)}`;
   const pick = (xs: unknown, ok: string[]) => (Array.isArray(xs) ? xs.map(String).filter((x) => ok.includes(x)) : []);
