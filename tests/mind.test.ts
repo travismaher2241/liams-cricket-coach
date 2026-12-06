@@ -91,3 +91,23 @@ describe("one-off games", () => {
     expect(withTodaysGames(DEFAULT_SCHEDULE, [wed], new Date("2026-12-02T03:00:00Z"))).toHaveLength(3);
   });
 });
+
+import { GREATS, quoteFor, quoteOfDay } from "@/content/greats";
+
+describe("Test greats quotes", () => {
+  it("gives a different quote on consecutive days and cycles through all of them", () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < GREATS.length; i++) seen.add(quoteOfDay(new Date(Date.UTC(2026, 11, 6, 2) + i * 86_400_000)).id);
+    expect(seen.size).toBe(GREATS.length);
+  });
+  it("matches quotes to tough moments", () => {
+    for (const m of ["out", "hit", "misfield"] as const) expect(quoteFor(m, () => 0.99).moments).toContain(m);
+  });
+  it("has unique ids, a source for each, and never mentions batting order", () => {
+    expect(new Set(GREATS.map((q) => q.id)).size).toBe(GREATS.length);
+    for (const q of GREATS) {
+      expect(q.source.length).toBeGreaterThan(5);
+      expect(`${q.text} ${q.about}`.toLowerCase()).not.toMatch(/batting order|opener|number \d/);
+    }
+  });
+});
