@@ -48,6 +48,17 @@ export async function saveProfile(fd: FormData) {
   redirect("/parent/profile?saved=1");
 }
 
+export async function saveFavCricketer(fd: FormData) {
+  const s = await parent();
+  const p = await repo.getPlayer(s.pid);
+  if (!p) return;
+  const fav = String(fd.get("favCricketer") ?? "").trim().slice(0, 40);
+  await repo.updatePlayer(s.pid, { playerAnswers: { ...(p.playerAnswers ?? {}), favCricketer: fav } });
+  revalidatePath("/parent");
+  revalidatePath("/play");
+  redirect("/parent/profile?fav=ok");
+}
+
 export async function changePin(fd: FormData) {
   const s = await parent();
   const pin = String(fd.get("pin") ?? "");

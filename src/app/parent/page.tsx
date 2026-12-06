@@ -7,6 +7,15 @@ import { levelName } from "@/content/quiz";
 import { AREA_LABEL, type Area } from "@/content/drills";
 import { Bar, Section } from "@/components/ui";
 
+const PICK_LABELS: [string, string][] = [
+  ["favCricketer", "Favourite cricketer"],
+  ["prefers", "Loves most"],
+  ["favShot", "Favourite shot"],
+  ["enjoy", "Best thing about cricket"],
+  ["become", "Wants to be"],
+  ["activities", "Most fun practice"],
+];
+
 export default async function ParentHome() {
   const { player } = await requireParent();
   if (!player.parentOverview && !player.equipment.length) {
@@ -41,6 +50,28 @@ export default async function ParentHome() {
           </p>
         )}
         <p className="mt-3 text-xs text-muted">Shown to Liam as a short positive summary only. No targets or missed-day counts.</p>
+      </Section>
+
+      <Section title={`${player.displayName}'s picks`} aside={<Link href="/parent/profile" className="btn-small">Change</Link>}>
+        {(() => {
+          const a = player.playerAnswers ?? {};
+          const fav = a.favCricketer?.trim();
+          const rest = PICK_LABELS.slice(1).filter(([k]) => a[k] && a[k] !== "skip");
+          return (
+            <>
+              <p className="text-sm text-muted">Favourite cricketer</p>
+              <p className="text-xl font-bold">{fav || "Not picked yet"}</p>
+              {rest.length > 0 && (
+                <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  {rest.map(([k, l]) => (
+                    <div key={k} className="contents"><dt className="text-muted">{l}</dt><dd>{a[k]}</dd></div>
+                  ))}
+                </dl>
+              )}
+              {!player.playerOnboarded && <p className="mt-2 text-xs text-muted">He hasn&apos;t done his app setup yet.</p>}
+            </>
+          );
+        })()}
       </Section>
 
       <Section title="Active development programmes" aside={<Link href="/parent/programmes" className="btn-small">Manage</Link>}>
