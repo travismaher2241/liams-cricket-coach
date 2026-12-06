@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, Eye, Hand, Pause, PenLine, RotateCcw, ShieldCheck, Target, Users, Wind, type LucideIcon } from "lucide-react";
+import { Activity, Eye, Hand, Pause, PenLine, Quote, RotateCcw, ShieldCheck, Target, Users, Wind, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   "ok-to-get-out": ShieldCheck,
@@ -21,6 +21,7 @@ function Ico({ k }: { k: string }) {
 import { requirePlayerView } from "@/lib/auth";
 import { preSessionNote, pushPublicKey, scheduleToday } from "@/lib/mind";
 import { LESSONS, MIND_WORDS, OUTLOOKS, TOUGH_MOMENTS, nextSession, pickIndex, whenLabel } from "@/content/mind";
+import { quoteOfDay } from "@/content/greats";
 import PushToggle from "@/components/PushToggle";
 import { WordPicker } from "@/components/Mind";
 
@@ -31,6 +32,8 @@ export default async function MindPage() {
   const done = new Set(player.mindDone ?? []);
   // A different outlook on each visit, so this card doesn't say the same thing every time.
   const outlook = OUTLOOKS[pickIndex(OUTLOOKS.length)];
+  // A new quote from a Test player each day, working through the whole list before any repeats.
+  const great = quoteOfDay();
 
   return (
     <main className="flex flex-col gap-4">
@@ -59,6 +62,14 @@ export default async function MindPage() {
         <p className="label text-gold">Remember</p>
         <p className="mt-1 text-2xl font-bold leading-snug">{outlook.big}</p>
         <p className="mt-1 text-muted">{outlook.small}</p>
+      </section>
+
+      <section className="card">
+        <p className="label flex items-center gap-1.5"><Quote size={14} strokeWidth={2} aria-hidden /> From the Test greats</p>
+        <blockquote className="mt-2 text-lg font-semibold leading-snug">&ldquo;{great.text}&rdquo;</blockquote>
+        <p className="mt-2 text-sm font-semibold">{great.who}</p>
+        <p className="text-sm text-muted">{great.about}</p>
+        <Link href="/play/mind/greats" className="mt-3 inline-block text-sm font-semibold text-turf">See them all ›</Link>
       </section>
 
       <section className="card">
