@@ -1,9 +1,9 @@
 import { requireParent } from "@/lib/auth";
-import { saveProfile, changePin } from "@/app/actions/parent";
+import { saveProfile, changePin, saveFavCricketer } from "@/app/actions/parent";
 import { EQUIPMENT_LABEL, PLACE_LABEL, AREA_LABEL, type Area } from "@/content/drills";
 import { Field, Section } from "@/components/ui";
 
-export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; pin?: string; welcome?: string }> }) {
+export default async function Profile({ searchParams }: { searchParams: Promise<{ saved?: string; pin?: string; welcome?: string; fav?: string }> }) {
   const sp = await searchParams;
   const { player: p } = await requireParent();
   return (
@@ -78,6 +78,19 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
 
         <button className="btn-primary self-start">Save profile</button>
       </form>
+
+      <Section title="Favourite cricketer">
+        <p className="mb-2 text-sm text-muted">
+          {p.playerAnswers?.favCricketer?.trim()
+            ? `${p.displayName} picked this in his setup. Pre-session notes can mention them as a role model.`
+            : `${p.displayName} hasn't named one yet. Add one here and pre-session notes can mention them as a role model.`}
+        </p>
+        {sp.fav === "ok" && <p className="mb-2 text-sm text-turf">Favourite cricketer saved.</p>}
+        <form action={saveFavCricketer} className="flex gap-2">
+          <input className="input max-w-64" name="favCricketer" maxLength={40} defaultValue={p.playerAnswers?.favCricketer ?? ""} placeholder="e.g. Pat Cummins" />
+          <button className="btn-small">Save</button>
+        </form>
+      </Section>
 
       <Section title={`${p.displayName}'s PIN`}>
         {sp.pin === "ok" && <p className="mb-2 text-sm text-turf">PIN updated.</p>}
